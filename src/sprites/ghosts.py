@@ -169,7 +169,7 @@ class Ghost(Sprite, ABC):
         ghost_x, ghost_y = self._get_idx_from_coords((self.rect_x, self.rect_y))
         if self.next_tile:
             ghost_x, ghost_y = self.next_tile
-        if self.is_scared:
+        if self.is_scared or self._game_state.is_immortal:
             self._target = self.get_random_target()
         else:
             self._target = self.determine_target()
@@ -267,8 +267,12 @@ class Ghost(Sprite, ABC):
                 self.reset_ghost()  
                 self.sounds.play_sound("eat_ghost")
                 self._game_state.points += GHOST_POINT
+            elif self._game_state.is_immortal:
+                return
+            elif self._game_state.is_pacman_dead or self._game_state.is_game_over:
+                return
             else:
-                self._game_state.is_pacman_dead = True
+                self._game_state.handle_pacman_caught()
                 self.sounds.play_sound("death")
                 wait(1000)
 

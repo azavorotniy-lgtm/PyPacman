@@ -1,4 +1,4 @@
-from src.configs import DOT_POINT
+from src.configs import DOT_POINT, STARTING_LIVES, IMMUNITY_DURATION_MS
 
 class GameState:
     def __init__(self):
@@ -25,6 +25,12 @@ class GameState:
         self._mins_played = 0
         self._points = -DOT_POINT
         self._level_complete = False
+        self._lives = STARTING_LIVES
+        self._is_paused = False
+        self._is_immortal = False
+        self._immunity_end_time = None
+        self._is_game_over = False
+        self._game_over_start_time = None
 
     @property
     def level_complete(self):
@@ -204,3 +210,71 @@ class GameState:
     @fps.setter
     def fps(self, value):
         self.__fps = value
+
+    @property
+    def lives(self):
+        return self._lives
+
+    @lives.setter
+    def lives(self, val):
+        self._lives = val
+
+    @property
+    def is_paused(self):
+        return self._is_paused
+
+    @is_paused.setter
+    def is_paused(self, val):
+        self._is_paused = val
+
+    @property
+    def is_immortal(self):
+        return self._is_immortal
+
+    @is_immortal.setter
+    def is_immortal(self, val):
+        self._is_immortal = val
+
+    @property
+    def immunity_end_time(self):
+        return self._immunity_end_time
+
+    @immunity_end_time.setter
+    def immunity_end_time(self, val):
+        self._immunity_end_time = val
+
+    @property
+    def is_game_over(self):
+        return self._is_game_over
+
+    @is_game_over.setter
+    def is_game_over(self, val):
+        self._is_game_over = val
+
+    @property
+    def game_over_start_time(self):
+        return self._game_over_start_time
+
+    @game_over_start_time.setter
+    def game_over_start_time(self, val):
+        self._game_over_start_time = val
+
+    def start_immunity(self, current_time):
+        self._is_immortal = True
+        self._immunity_end_time = current_time + IMMUNITY_DURATION_MS
+
+    def update_immunity(self, current_time):
+        if self._is_immortal and self._immunity_end_time is not None:
+            if current_time >= self._immunity_end_time:
+                self._is_immortal = False
+                self._immunity_end_time = None
+
+    def handle_pacman_caught(self):
+        self._lives -= 1
+        self._points = max(0, self._points // 2)
+        if self._lives <= 0:
+            self._is_game_over = True
+            self._game_over_start_time = self.__current_time
+        else:
+            self._is_pacman_dead = True
+            self.start_immunity(self.__current_time)

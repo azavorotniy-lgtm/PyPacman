@@ -68,7 +68,14 @@ class GameRun:
             self.screen.fill(Colors.BLACK)
             self.gui.draw_screens()
             self.all_sprites.draw(self.screen)
-            self.all_sprites.update(dt)
+            if not self.game_state.is_paused and not self.game_state.is_game_over:
+                self.all_sprites.update(dt)
+                self.game_state.update_immunity(self.game_state.current_time)
+            elif self.game_state.is_game_over:
+                if (self.game_state.game_over_start_time is not None and
+                        self.game_state.current_time - self.game_state.game_over_start_time
+                        >= GAME_OVER_DELAY_MS):
+                    self.game_state.running = False
             self.check_highscores()
             pygame.display.flip()
             dt = clock.tick(self.game_state.fps)

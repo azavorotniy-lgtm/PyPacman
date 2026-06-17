@@ -1,5 +1,5 @@
 from pygame import (K_DOWN, K_ESCAPE, K_LEFT, K_RIGHT, K_SPACE, K_UP, KEYDOWN,
-                    QUIT, K_q)
+                    QUIT, K_q, K_p)
 from pygame import USEREVENT
 from pygame.time import set_timer
 
@@ -10,6 +10,9 @@ class EventHandler:
 
     def pygame_quit(self):
         self._game_screen.running = False
+
+    def toggle_pause(self):
+        self._game_screen.is_paused = not self._game_screen.is_paused
 
     def key_bindings(self, key):
         if key == K_LEFT:
@@ -24,10 +27,22 @@ class EventHandler:
     def handle_events(self, event):
         if event.type == QUIT:
             self.pygame_quit()
+            return
 
         if event.type == KEYDOWN:
-            self.key_bindings(event.key)
-        
+            if event.key in (K_SPACE, K_p):
+                self.toggle_pause()
+                return
+            if event.key == K_ESCAPE:
+                self.pygame_quit()
+                return
+            if not self._game_screen.is_paused and not self._game_screen.is_game_over:
+                self.key_bindings(event.key)
+            return
+
+        if self._game_screen.is_paused or self._game_screen.is_game_over:
+            return
+
         if event.type == self._game_screen.custom_event:
             curr_mode = self._game_screen.ghost_mode
             if curr_mode == 'scatter':
@@ -41,4 +56,3 @@ class EventHandler:
         
         if event.type == self._game_screen.power_up_event:
             self._game_screen.is_pacman_powered=False
-
