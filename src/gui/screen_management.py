@@ -34,7 +34,7 @@ class ScreenManager:
                 self.all_sprites.add(ghost)
     
     def check_level_complete(self):
-        if self._game_state.level_complete:
+        if self._game_state.level_complete and not self._game_state.is_game_over:
             wait(2000)
             self.all_sprites.empty()
             self.pacman = PacmanGrid(self._screen, self._game_state)
@@ -49,4 +49,8 @@ class ScreenManager:
         self.pacman.draw_level()
         self.pacman_dead_reset()
         self.score_screen.draw_scores()
+        if self._game_state.is_paused:
+            self.score_screen.draw_pause_overlay()
+        if self._game_state.is_game_over:
+            self.score_screen.draw_game_over()
         self.check_level_complete()

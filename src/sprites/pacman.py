@@ -5,7 +5,7 @@ from pygame.sprite import Sprite
 from pygame import Surface, USEREVENT
 from pygame.time import set_timer, get_ticks
 
-from src.configs import CELL_SIZE, PACMAN_SPEED, PACMAN, DOT_POINT, POWER_POINT
+from src.configs import CELL_SIZE, PACMAN_SPEED, PACMAN, DOT_POINT, POWER_POINT, PACMAN_IMMUNE_ALPHA
 from src.game.state_management import GameState
 from src.sprites.sprite_configs import *
 from src.utils.coord_utils import (get_coords_from_idx, 
@@ -232,5 +232,7 @@ class Pacman(Sprite):
         self.boundary_check()
         self.eat_dots()
         self.frame_direction_update()
+        alpha = PACMAN_IMMUNE_ALPHA if self.game_state.is_immortal else 255
+        self.image.set_alpha(alpha)
         if self.collectibles == 0:
             self.game_state.level_complete = True
