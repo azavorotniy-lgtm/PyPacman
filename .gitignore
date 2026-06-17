@@ -158,7 +158,9 @@ dummy.json
 
 # VS code
 *.history
-.vscode/
+.vscode/*
+!.vscode/settings.json
+!.vscode/launch.json
 .claude/
 CLAUDE.md
 *.code-workspace
@@ -171,7 +173,6 @@ CLAUDE.md
 #.idea/
 
 # IDEs and editors
-.vscode/
 .claude/
 .history/
 .DS_Store
